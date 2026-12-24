@@ -61,3 +61,6 @@ The app is designed to act only inside folders you select. Read docs/SAFETY.md b
 
 ## Licence
 Private. Not licensed for redistribution.
+
+
+SHA256          1680DB01602B7C5AF0FEAC0E1791BB57656DCA37572A73B0969D28D99E3C27E7  

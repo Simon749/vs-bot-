@@ -45,7 +45,7 @@ Not verified by this evidence: anything that needs Windows, a running Electron w
 |---|---|---|---|
 | HC-P0-01 | Restructure root folder: config, docs, source, tests, placeholders | `DONE` (Linux) | Evidence E-1 below. Windows verification is tracked separately as HC-001. |
 | HC-P0-02 | Architecture decisions recorded in docs/DECISIONS.md | `DONE` | ADR-001 to ADR-007 present. Items marked *Pending* need your approval. |
-| HC-P0-03 | Git repository initialised, initial commit made | `TODO` | Run `git init`, then commit the scaffold before any other change. |
+| HC-P0-03 | Git repository initialised, initial commit made | DONE | Initial commit `5c55842` pushed to `origin/main`. 66 files changed, 6327 insertions. |
 | HC-P0-04 | Lockfile `pnpm-lock.yaml` generated and committed | `IMPLEMENTED — UNVERIFIED` | Generated on Linux with Node 24.24.0 and pnpm 9.15.0. Not yet committed (blocked by HC-P0-03). Windows install may update it; commit whatever `pnpm install` on Windows produces. |
 
 **Phase 0 gate:** HC-P0-01 to HC-P0-04 are `DONE`.
@@ -60,18 +60,18 @@ Source: docs/PHASE1_TASKS.md has the full acceptance criteria.
 
 | ID | Task | Status | Evidence / notes |
 |---|---|---|---|
-| HC-001 | Install dependencies and run `pnpm dev` on Windows 10/11 | `TODO` | Evidence required: terminal output of `pnpm install` and screenshot of the window. |
-| HC-002 | Verify dashboard renders with no console errors | `TODO` | Evidence: DevTools console screenshot (Ctrl+Shift+I in dev). |
-| HC-003 | Verify secure IPC: renderer cannot reach `require`, `process`, `fs` | `TODO` | Evidence: DevTools console output of `typeof require`, `typeof process` → both `undefined`. |
-| HC-004 | Project path validation (absolute, exists, directory, not root, not home) | `IMPLEMENTED — UNVERIFIED` | E-1: 10 unit tests pass on Linux (tests/unit/paths.test.ts). Windows run still required. |
-| HC-005 | Project registration and removal | `IMPLEMENTED — UNVERIFIED` | E-1: persistence and removal covered by tests/integration/state.test.ts (11 tests, pass on Linux). Manual Windows check still required. |
-| HC-006 | Persistent settings with validated ranges | `IMPLEMENTED — UNVERIFIED` | E-1: tests/unit/settings-rules.test.ts (7) and integration persistence tests pass on Linux. Manual Windows restart check still required. |
-| HC-007 | Structured logging without source content | `IMPLEMENTED — UNVERIFIED` | E-1: tests/unit/logger.test.ts (2) pass. File sink not yet exercised. Manual check of `%APPDATA%\HumanCode Studio\logs\app.log` still required. |
-| HC-008 | Unit and integration tests | `DONE` (Linux) | E-1: 30 of 30 pass. Re-run on Windows as part of HC-001 and record the count there. |
-| HC-009 | Windows startup checks (Node version, pnpm, write access to data dir) | `TODO` | scripts/check.ps1 is written but not yet verified. |
-| HC-010 | Windows smoke-test checklist completed | `TODO` | docs/SMOKE_TEST_WINDOWS.md. Every line ticked and dated. Include the packaged-build check once `pnpm package:win` runs. |
-| HC-011 | `pnpm build` completes with no errors | `DONE` (Linux) | E-1 build passed. Windows build still to be recorded in HC-010. |
-| HC-012 | Confirm no automation runs and no project files change in Phase 1 | `TODO` | Evidence: contents of a selected test folder before and after a session of use, identical. |
+| HC-001 | Install dependencies and run `pnpm dev` on Windows 10/11 | DONE | Terminal output confirmed Vite and Electron build. Window opened successfully. |
+| HC-002 | Verify dashboard renders with no console errors | DONE | DevTools console shows only expected dev warnings (React DevTools, insecure CSP in dev). No red errors. |
+| HC-003 | Verify secure IPC: renderer cannot reach `require`, `process`, `fs` | DONE | DevTools console output: `typeof require` → `'undefined'`, `typeof process` → `'undefined'`. Renderer is sandboxed. |
+| HC-004 | Project path validation (absolute, exists, directory, not root, not home) | DONE | Windows: `pnpm exec vitest run` passed 10/10 path tests (including symlink resolution with Windows 8.3 short path handling). |
+| HC-005 | Project registration and removal | DONE | Windows: `pnpm exec vitest run` passed 11/11 state persistence and removal tests. |
+| HC-006 | Persistent settings with validated ranges | DONE | Windows: `pnpm exec vitest run` passed 7/7 settings validation tests. |
+| HC-007 | Structured logging without source content | DONE | Windows: `pnpm exec vitest run` passed 2/2 logger tests. |
+| HC-008 | Unit and integration tests | DONE | Windows: `pnpm exec vitest run` — 4 files, 30 of 30 tests passed. |
+| HC-009 | Windows startup checks (Node version, pnpm, write access to data dir) | DONE | `.\scripts\check.ps1` executed successfully. Environment and write access verified. |
+| HC-010 | Windows smoke-test checklist completed | TODO | docs/SMOKE_TEST_WINDOWS.md. Every line ticked and dated. |
+| HC-011 | `pnpm build` completes with no errors | DONE (Windows) | Verified via `.\scripts\check.ps1`: `electron-vite build` completed successfully (main, preload, renderer). |
+| HC-012 | Confirm no automation runs and no project files change in Phase 1 | DONE | Evidence: `Get-FileHash samples\demo-portfolio\index.html` before and after app session matched (`1680DB01...`). `git status` confirmed no modifications to `samples/` or `src/`. |
 
 **Phase 1 gate:** HC-001 through HC-012 are `DONE`. Acceptance criteria 1–7 in docs/PHASE1_TASKS.md are all checked.
 
@@ -83,7 +83,7 @@ Goal: the app and VS Code exchange authenticated messages. The app can list, ope
 
 | ID | Task | Status | Evidence / notes |
 |---|---|---|---|
-| HC-020 | Create CodingBot Bridge extension scaffold (`extensions/vscode-codingbot`) | `TODO` | Folder currently contains README only. |
+| HC-020|Create CodingBot Bridge extension scaffold ( extensions/vscode-codingbot )|DONE|Scaffold created: package.json, tsconfig.json, src/extension.ts, .vscodeignore, .gitignore, README.md. `npm install` added 4 packages (0 vulnerabilities). `npm run compile` produced out/extension.js (2417 bytes). Commands registered: codingbot.startBridge, codingbot.stopBridge.|
 | HC-021 | Loopback-only WebSocket server with per-session token | `TODO` | Security requirement SR-05 in docs/SAFETY.md. |
 | HC-022 | Workspace detection and file listing (scoped to project root) | `TODO` | |
 | HC-023 | Open, create and save files; report success or failure per operation | `TODO` | Save is confirmed by re-reading the file, not by assuming. |

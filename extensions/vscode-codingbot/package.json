@@ -1,0 +1,40 @@
+{
+  "name": "codingbot-bridge",
+  "displayName": "CodingBot Bridge",
+  "description": "Bridge extension for HumanCode Studio — authenticated loopback link between the desktop app and VS Code.",
+  "version": "0.1.0",
+  "publisher": "humancode-studio",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codingbot.startBridge",
+        "title": "CodingBot: Start Bridge Server"
+      },
+      {
+        "command": "codingbot.stopBridge",
+        "title": "CodingBot: Stop Bridge Server"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "tsc -p ./ && node --test out/test/"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@types/ws": "^8.5.10",
+    "typescript": "^5.3.3"
+  }
+}

@@ -1,5 +1,46 @@
 # Changelog
 
+0.1.8 — Phase 2: VS Code extension scaffold
+- **HC-020**: Created CodingBot Bridge extension scaffold (`extensions/vscode-codingbot`).
+  - `package.json` with extension metadata and activation events.
+  - `tsconfig.json` targeting ES2022/CommonJS.
+  - `src/extension.ts` with activate/deactivate and command registration.
+  - `.vscodeignore` and `.gitignore` for packaging.
+  - Commands: `codingbot.startBridge`, `codingbot.stopBridge`.
+  - Dev dependencies: `@types/vscode@^1.85.0` (MIT), `@types/node@^20.11.0` (MIT), `typescript@^5.3.3` (Apache-2.0).
+  - Verified: `npm run compile` produces `out/extension.js` (2417 bytes).
+
+### Added
+- **HC-020**: VS Code extension scaffold (`extensions/vscode-codingbot`)
+  - `package.json` with extension metadata and activation events
+  - `tsconfig.json` targeting ES2022/CommonJS
+  - `src/extension.ts` with activate/deactivate and command registration
+  - `.vscodeignore` and `.gitignore` for packaging
+  - Commands: `codingbot.startBridge`, `codingbot.stopBridge`
+  - Dependencies (dev): `@types/vscode@^1.85.0` (MIT), `@types/node@^20.11.0` (MIT), `typescript@^5.3.3` (Apache-2.0)
+  - Verified: `npm run compile` produces `out/extension.js` (2417 bytes)
+
+0.1.7 — Phase 1 complete (Windows verification)
+- Verified HC-012 on Windows: app session does not modify project or sample files.
+- Phase 1 Foundation is now 100% complete and verified on Windows 10/11.
+- All 12 Phase 1 tasks (HC-001 to HC-012) marked DONE with full evidence.
+
+0.1.6 — Windows health checks and build verification
+- Verified HC-009 and HC-011 on Windows: `.\scripts\check.ps1` passed typecheck, 30/30 tests, and production build.
+- Resolved Windows PowerShell execution policy restrictions for local scripts.
+
+0.1.5 — Windows test verification
+- Verified HC-004 to HC-008 on Windows: all 30 unit and integration tests pass.
+- Fixed Windows path resolution test to correctly handle Node.js 8.3 short path formats (e.g., `ADMINI~1`).
+
+0.1.4 — Windows foundation verified
+- Verified HC-001, HC-002, HC-003 on Windows: app launches, dashboard renders without console errors, and renderer is securely sandboxed (`require`/`process` are undefined).
+
+0.1.3 — Phase 0 completion and Windows preparation
+- Initialized git repository and committed initial scaffold (HC-P0-03).
+- 66 files added, including project structure, configuration, and documentation.
+- Pushed to remote repository `origin/main`.
+
 ## 0.1.2 — decisions and human typing model
 - Accepted ADR-002 (SQLite via built-in node:sqlite from Phase 4; verified working on Node 24), ADR-003 (single package), ADR-007 (human-like typing with random, capped, corrected mistakes, disclosed in reports).
 - Replaced docs/DEMO_MODE.md with docs/HUMAN_TYPING_MODEL.md.

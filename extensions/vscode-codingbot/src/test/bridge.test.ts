@@ -4,8 +4,13 @@ import WebSocket from 'ws';
 import { startBridgeServer } from '../bridge/server';
 import { generateSessionToken } from '../bridge/auth';
 
-function connect(port: number): WebSocket {
-  return new WebSocket(`ws://127.0.0.1:${port}`);
+/** Resolves once the socket is open, so messages are never sent while CONNECTING. */
+function connect(port: number): Promise<WebSocket> {
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(`ws://127.0.0.1:${port}`);
+    socket.once('open', () => resolve(socket));
+    socket.once('error', reject);
+  });
 }
 
 function recv(socket: WebSocket): Promise<unknown> {
@@ -26,6 +31,7 @@ test('HC-021: server binds to loopback and assigns a port', async () => {
   try {
     assert.equal(typeof server.port, 'number');
     assert.ok(server.port > 0);
+    assert.equal(server.host, '127.0.0.1'); // SR-05: loopback only
     assert.equal(typeof server.token, 'string');
     assert.equal(server.token.length, 64); // 32 bytes hex
   } finally {
@@ -36,7 +42,7 @@ test('HC-021: server binds to loopback and assigns a port', async () => {
 test('HC-021: valid token is accepted with auth-ok', async () => {
   const server = await startBridgeServer();
   try {
-    const client = connect(server.port);
+    const client = await connect(server.port);
     const reply = recv(client);
     client.send(JSON.stringify({ type: 'auth', token: server.token }));
     const msg = (await reply) as { type: string; version?: string };
@@ -51,7 +57,7 @@ test('HC-021: valid token is accepted with auth-ok', async () => {
 test('HC-021: wrong token is rejected and connection closed', async () => {
   const server = await startBridgeServer();
   try {
-    const client = connect(server.port);
+    const client = await connect(server.port);
     const reply = recv(client);
     client.send(JSON.stringify({ type: 'auth', token: 'deadbeef'.repeat(8) }));
     const msg = (await reply) as { type: string; reason?: string };
@@ -66,7 +72,7 @@ test('HC-021: wrong token is rejected and connection closed', async () => {
 test('HC-021: missing token field is rejected', async () => {
   const server = await startBridgeServer();
   try {
-    const client = connect(server.port);
+    const client = await connect(server.port);
     const reply = recv(client);
     client.send(JSON.stringify({ type: 'auth' }));
     const msg = (await reply) as { type: string };
@@ -80,7 +86,7 @@ test('HC-021: missing token field is rejected', async () => {
 test('HC-021: invalid JSON is rejected', async () => {
   const server = await startBridgeServer();
   try {
-    const client = connect(server.port);
+    const client = await connect(server.port);
     const reply = recv(client);
     client.send('not-json{{{');
     const msg = (await reply) as { type: string; reason?: string };

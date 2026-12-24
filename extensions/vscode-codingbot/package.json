@@ -26,7 +26,7 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "test": "tsc -p ./ && node --test out/test/"
+    "test": "tsc -p ./ && node --test \"out/test/**/*.test.js\""
   },
   "dependencies": {
     "ws": "^8.18.0"

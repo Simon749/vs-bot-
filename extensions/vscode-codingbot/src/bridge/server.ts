@@ -17,6 +17,8 @@ export interface BridgeServerOptions {
 export interface BridgeServerHandle {
   /** The actual port the server bound to (useful when port=0). */
   readonly port: number;
+  /** The address the server is bound to. Always '127.0.0.1' (SR-05). */
+  readonly host: string;
   /** The per-session authentication token. */
   readonly token: string;
   /** Stop the server and close all connections. */
@@ -42,10 +44,14 @@ export async function startBridgeServer(
     port: options.port ?? 0,
   });
 
-  const boundPort = await new Promise<number>((resolve, reject) => {
-    wss.once('listening', () => resolve((wss.address() as { port: number }).port));
+  const boundAddress = await new Promise<{ address: string; port: number }>((resolve, reject) => {
+    wss.once('listening', () => resolve(wss.address() as { address: string; port: number }));
     wss.once('error', reject);
   });
+  if (boundAddress.address !== '127.0.0.1') {
+    await new Promise<void>((resolve) => wss.close(() => resolve()));
+    throw new Error(`SR-05 violation: bound to ${boundAddress.address}, expected 127.0.0.1`);
+  }
 
   wss.on('connection', (socket: WebSocket) => {
     let authenticated = false;
@@ -98,7 +104,8 @@ export async function startBridgeServer(
   });
 
   return {
-    port: boundPort,
+    port: boundAddress.port,
+    host: boundAddress.address,
     token,
     async close() {
       await new Promise<void>((resolve) => {

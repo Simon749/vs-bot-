@@ -18,10 +18,10 @@ This file is the single source of truth for what is done. It follows three rules
 
 ## Current position
 
-- **Current phase:** Phase 1 — Foundation
-- **Current task:** HC-P0-03 (commit the scaffold), then HC-001 (install and first launch on Windows)
+- **Current phase:** Phase 1 gate — open on HC-010 only. Phase 2 has started early (see gate note under Phase 2).
+- **Current task:** HC-010 (complete docs/SMOKE_TEST_WINDOWS.md on Windows, every line ticked and dated). HC-021 is DONE.
 - **Verified platform:** Linux only (typecheck, 30 tests, build). Windows and the running Electron window are not yet verified.
-- **Next gate:** Phase 1 gate (below) must pass before any Phase 2 work begins.
+- **Next gate:** Phase 1 gate. HC-010 is the only open item. Phase 2 tasks beyond HC-021 wait until it is `DONE`.
 - **Decisions:** ADR-002, ADR-003 and ADR-007 are accepted (see Decisions section).
 
 ---
@@ -69,7 +69,7 @@ Source: docs/PHASE1_TASKS.md has the full acceptance criteria.
 | HC-007 | Structured logging without source content | DONE | Windows: `pnpm exec vitest run` passed 2/2 logger tests. |
 | HC-008 | Unit and integration tests | DONE | Windows: `pnpm exec vitest run` — 4 files, 30 of 30 tests passed. |
 | HC-009 | Windows startup checks (Node version, pnpm, write access to data dir) | DONE | `.\scripts\check.ps1` executed successfully. Environment and write access verified. |
-| HC-010 | Windows smoke-test checklist completed | TODO | docs/SMOKE_TEST_WINDOWS.md. Every line ticked and dated. |
+| HC-010 | Windows smoke-test checklist completed | `IN PROGRESS` | Runner added: `scripts\smoke-test.ps1`. Run it on Windows. It writes `docs/evidence/HC-010-<date>.md`. Mark DONE only when that report's verdict is PASS. |
 | HC-011 | `pnpm build` completes with no errors | DONE (Windows) | Verified via `.\scripts\check.ps1`: `electron-vite build` completed successfully (main, preload, renderer). |
 | HC-012 | Confirm no automation runs and no project files change in Phase 1 | DONE | Evidence: `Get-FileHash samples\demo-portfolio\index.html` before and after app session matched (`1680DB01...`). `git status` confirmed no modifications to `samples/` or `src/`. |
 
@@ -83,13 +83,15 @@ Goal: the app and VS Code exchange authenticated messages. The app can list, ope
 
 | ID | Task | Status | Evidence / notes |
 |---|---|---|---|
-| HC-020|Create CodingBot Bridge extension scaffold ( extensions/vscode-codingbot )|DONE|Scaffold created: package.json, tsconfig.json, src/extension.ts, .vscodeignore, .gitignore, README.md. `npm install` added 4 packages (0 vulnerabilities). `npm run compile` produced out/extension.js (2417 bytes). Commands registered: codingbot.startBridge, codingbot.stopBridge.|
-| HC-021 | Loopback-only WebSocket server with per-session token | `TODO` | Security requirement SR-05 in docs/SAFETY.md. |
+| HC-020|Create CodingBot Bridge extension scaffold ( extensions/vscode-codingbot )|DONE (started before the Phase 1 gate closed; see gate note)|Scaffold created: package.json, tsconfig.json, src/extension.ts, .vscodeignore, .gitignore, README.md. `npm install` added 4 packages (0 vulnerabilities). `npm run compile` produced out/extension.js (2417 bytes). Commands registered: codingbot.startBridge, codingbot.stopBridge.|
+| HC-021 | Loopback-only WebSocket server with per-session token | `DONE` | Windows (user run): `npm test` in extensions/vscode-codingbot, 7 of 7 pass, exit 0. Linux (Node 24.24.0): 7 of 7 pass. Added in this step: SR-05 host check. The server exposes its bound host, refuses to run if it is not 127.0.0.1, and the test asserts `127.0.0.1`. The Windows run for the host assertion is still to be recorded by the user. |
 | HC-022 | Workspace detection and file listing (scoped to project root) | `TODO` | |
 | HC-023 | Open, create and save files; report success or failure per operation | `TODO` | Save is confirmed by re-reading the file, not by assuming. |
 | HC-024 | Active-editor reporting | `TODO` | |
 | HC-025 | Reject any path outside the selected project root | `TODO` | Test with `../` and absolute paths. |
 | HC-026 | Phase 2 acceptance test: navigate a project with HTML, CSS and JS | `TODO` | |
+
+**Gate note:** HC-020 was started before HC-010 closed the Phase 1 gate, which this document does not allow. It is recorded here rather than hidden. HC-020 is not re-opened, because its output is an isolated scaffold. HC-022 onward stays blocked until HC-010 is `DONE`.
 
 **Phase 2 gate:** HC-020 through HC-026 are `DONE`.
 

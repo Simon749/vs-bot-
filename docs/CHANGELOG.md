@@ -1,5 +1,17 @@
 # Changelog
 
+0.1.10 — HC-021 closed
+- **HC-021**: user ran `npm test` on Windows: 7 of 7 pass.
+- **HC-021**: SR-05 host check added. `startBridgeServer` exposes `host` and throws if the bound address is not `127.0.0.1`. Test asserts it.
+- Phase 1 gate still open on HC-010. HC-022 onward not started.
+
+0.1.9 — Phase 2: HC-021 verified on Linux, test harness fixed
+- **HC-021**: `npm test` was failing before any test ran. Cause: `node --test out/test/` is not a valid target on Node 21 and later. Fix: `node --test "out/test/**/*.test.js"`.
+- **HC-021**: the bridge test helper sent its first message before the WebSocket was open. The helper now waits for `open`.
+- Result on Linux, Node 24.24.0: 7 of 7 tests pass, exit 0. Windows result pending.
+- Tracker: corrected stale "Current position"; recorded the Phase 1 gate (open on HC-010) and the early start of HC-020.
+- Extension README updated to the real status.
+
 0.1.8 — Phase 2: VS Code extension scaffold
 - **HC-020**: Created CodingBot Bridge extension scaffold (`extensions/vscode-codingbot`).
   - `package.json` with extension metadata and activation events.

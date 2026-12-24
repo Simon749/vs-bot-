@@ -1,7 +1,14 @@
 # CodingBot Bridge (VS Code extension)
 
-Status: NOT STARTED. Phase 2 (HC-020 to HC-026).
+Status: Phase 2 in progress. HC-020 (scaffold) done. HC-021 (loopback server with token auth) implemented and tested on Linux, Windows verification pending. HC-022 to HC-026 not started, and blocked until the Phase 1 gate closes (see docs/PROGRESS_TRACKER.md).
 
-This folder is a placeholder. No extension code exists yet, and nothing here should be treated as working. When Phase 2 begins, the extension will be scaffolded with `yo code` or equivalent, and the tracker will record each task.
+## Commands
+- `npm install`: install dependencies from `package-lock.json`.
+- `npm run compile`: compile TypeScript to `out/`.
+- `npm test`: compile, then run the Node test runner over `out/test/**/*.test.js`.
 
-Planned capabilities: workspace detection, file listing scoped to the project root, open/create/save with verification, active-editor reporting, loopback WebSocket with a per-session token.
+## Security (SR-05)
+- The server binds to `127.0.0.1` only.
+- The first message from every client must be `{ "type": "auth", "token": ... }`.
+- A wrong or missing token closes the connection.
+- A new token is generated on every server start.

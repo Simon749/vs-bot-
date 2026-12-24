@@ -1,5 +1,7 @@
 # Windows Smoke Test (Phase 1)
 
+**How to run:** `powershell -ExecutionPolicy Bypass -File scripts\smoke-test.ps1` (add `-Package` for the installer checks). The script runs the automated checks, asks Y/N for each manual line, and writes `docs/evidence/HC-010-<date>.md`. The checklist below is the same list the script uses.
+
 Run on a clean Windows 10 or 11 machine. Record the date, Windows build and your initials at the bottom. A line with no tick is a failure, not a skip.
 
 - [ ] `node --version` prints 24.x.

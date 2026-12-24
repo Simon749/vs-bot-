@@ -1,0 +1,216 @@
+# HumanCode Studio — Progress Tracker
+
+This file is the single source of truth for what is done. It follows three rules:
+
+1. **No stage is skipped.** Phases run in order. A phase opens only when every task in the previous phase is `DONE` and its gate is passed.
+2. **No task is marked `DONE` without evidence.** Evidence is a command output, a test name, a screenshot path or a log excerpt. "Looks right" is not evidence.
+3. **Nothing is assumed.** If a task was written but not run, it is `IMPLEMENTED — UNVERIFIED`, not `DONE`.
+
+## Status legend
+
+| Status | Meaning |
+|---|---|
+| `TODO` | Not started. |
+| `IN PROGRESS` | Being worked on now. Only one task is in progress at a time. |
+| `IMPLEMENTED — UNVERIFIED` | Code or document exists, but its check has not been run on the target platform. |
+| `DONE` | Verified. Evidence column is filled in. |
+| `BLOCKED` | Cannot continue. Reason is written in the notes column. |
+
+## Current position
+
+- **Current phase:** Phase 1 — Foundation
+- **Current task:** HC-P0-03 (commit the scaffold), then HC-001 (install and first launch on Windows)
+- **Verified platform:** Linux only (typecheck, 30 tests, build). Windows and the running Electron window are not yet verified.
+- **Next gate:** Phase 1 gate (below) must pass before any Phase 2 work begins.
+- **Decisions:** ADR-002, ADR-003 and ADR-007 are accepted (see Decisions section).
+
+---
+
+## Phase 0 — Repository and decisions
+
+Goal: the repository is reproducible and every architectural choice is written down.
+
+**E-1 — HC-P0-01 evidence (Linux, Node 24.24.0, pnpm 9.15.0):**
+- `pnpm install` — 373 packages added, Electron binary download skipped (network allowlist). Engine check enforced Node 24.
+- `pnpm typecheck` — exit 0, no errors. (One readonly-type error was found and fixed during this run.)
+- `pnpm test` — 4 files, 30 of 30 tests passed.
+- `pnpm build` — main, preload and renderer built. Preload is CommonJS (`require("electron")`). Renderer HTML uses relative `./assets` paths.
+- `pnpm check` — exit 0.
+
+**E-2 (0.1.2, Linux):** `pnpm check` exit 0 again after decisions update. 30 of 30 tests pass.
+
+Not verified by this evidence: anything that needs Windows, a running Electron window, the native folder picker, or the packaged Content-Security-Policy.
+
+| ID | Task | Status | Evidence / notes |
+|---|---|---|---|
+| HC-P0-01 | Restructure root folder: config, docs, source, tests, placeholders | `DONE` (Linux) | Evidence E-1 below. Windows verification is tracked separately as HC-001. |
+| HC-P0-02 | Architecture decisions recorded in docs/DECISIONS.md | `DONE` | ADR-001 to ADR-007 present. Items marked *Pending* need your approval. |
+| HC-P0-03 | Git repository initialised, initial commit made | `TODO` | Run `git init`, then commit the scaffold before any other change. |
+| HC-P0-04 | Lockfile `pnpm-lock.yaml` generated and committed | `IMPLEMENTED — UNVERIFIED` | Generated on Linux with Node 24.24.0 and pnpm 9.15.0. Not yet committed (blocked by HC-P0-03). Windows install may update it; commit whatever `pnpm install` on Windows produces. |
+
+**Phase 0 gate:** HC-P0-01 to HC-P0-04 are `DONE`.
+
+---
+
+## Phase 1 — Foundation
+
+Goal: a Windows desktop app that launches, stores a validated project folder, and persists settings with no unsafe filesystem access from the renderer.
+
+Source: docs/PHASE1_TASKS.md has the full acceptance criteria.
+
+| ID | Task | Status | Evidence / notes |
+|---|---|---|---|
+| HC-001 | Install dependencies and run `pnpm dev` on Windows 10/11 | `TODO` | Evidence required: terminal output of `pnpm install` and screenshot of the window. |
+| HC-002 | Verify dashboard renders with no console errors | `TODO` | Evidence: DevTools console screenshot (Ctrl+Shift+I in dev). |
+| HC-003 | Verify secure IPC: renderer cannot reach `require`, `process`, `fs` | `TODO` | Evidence: DevTools console output of `typeof require`, `typeof process` → both `undefined`. |
+| HC-004 | Project path validation (absolute, exists, directory, not root, not home) | `IMPLEMENTED — UNVERIFIED` | E-1: 10 unit tests pass on Linux (tests/unit/paths.test.ts). Windows run still required. |
+| HC-005 | Project registration and removal | `IMPLEMENTED — UNVERIFIED` | E-1: persistence and removal covered by tests/integration/state.test.ts (11 tests, pass on Linux). Manual Windows check still required. |
+| HC-006 | Persistent settings with validated ranges | `IMPLEMENTED — UNVERIFIED` | E-1: tests/unit/settings-rules.test.ts (7) and integration persistence tests pass on Linux. Manual Windows restart check still required. |
+| HC-007 | Structured logging without source content | `IMPLEMENTED — UNVERIFIED` | E-1: tests/unit/logger.test.ts (2) pass. File sink not yet exercised. Manual check of `%APPDATA%\HumanCode Studio\logs\app.log` still required. |
+| HC-008 | Unit and integration tests | `DONE` (Linux) | E-1: 30 of 30 pass. Re-run on Windows as part of HC-001 and record the count there. |
+| HC-009 | Windows startup checks (Node version, pnpm, write access to data dir) | `TODO` | scripts/check.ps1 is written but not yet verified. |
+| HC-010 | Windows smoke-test checklist completed | `TODO` | docs/SMOKE_TEST_WINDOWS.md. Every line ticked and dated. Include the packaged-build check once `pnpm package:win` runs. |
+| HC-011 | `pnpm build` completes with no errors | `DONE` (Linux) | E-1 build passed. Windows build still to be recorded in HC-010. |
+| HC-012 | Confirm no automation runs and no project files change in Phase 1 | `TODO` | Evidence: contents of a selected test folder before and after a session of use, identical. |
+
+**Phase 1 gate:** HC-001 through HC-012 are `DONE`. Acceptance criteria 1–7 in docs/PHASE1_TASKS.md are all checked.
+
+---
+
+## Phase 2 — VS Code bridge
+
+Goal: the app and VS Code exchange authenticated messages. The app can list, open, create and save files inside the selected project.
+
+| ID | Task | Status | Evidence / notes |
+|---|---|---|---|
+| HC-020 | Create CodingBot Bridge extension scaffold (`extensions/vscode-codingbot`) | `TODO` | Folder currently contains README only. |
+| HC-021 | Loopback-only WebSocket server with per-session token | `TODO` | Security requirement SR-05 in docs/SAFETY.md. |
+| HC-022 | Workspace detection and file listing (scoped to project root) | `TODO` | |
+| HC-023 | Open, create and save files; report success or failure per operation | `TODO` | Save is confirmed by re-reading the file, not by assuming. |
+| HC-024 | Active-editor reporting | `TODO` | |
+| HC-025 | Reject any path outside the selected project root | `TODO` | Test with `../` and absolute paths. |
+| HC-026 | Phase 2 acceptance test: navigate a project with HTML, CSS and JS | `TODO` | |
+
+**Phase 2 gate:** HC-020 through HC-026 are `DONE`.
+
+---
+
+## Phase 3 — Visible typing engine (Python)
+
+Goal: the bot types supplied code visibly into the correct VS Code window, with configurable timing and an emergency stop.
+
+| ID | Task | Status | Evidence / notes |
+|---|---|---|---|
+| HC-030 | Python worker process with JSON-line protocol and version handshake | `TODO` | automation/python/ contains a README only. |
+| HC-031 | Verify VS Code is the foreground window before every keystroke batch | `TODO` | Refuse to type if focus is wrong (SR-06). |
+| HC-032 | Typing profiles: consistent, variable, teaching | `TODO` | Timing is scheduled per character with bounded variation, not one fixed delay. |
+| HC-033 | Line pauses, file-switch pauses and thinking pauses | `TODO` | Values come from Typing Studio settings. |
+| HC-034 | Indentation, tabs and newlines handled correctly for HTML, CSS and JS | `TODO` | Test with a fixture file; compare the saved output byte-for-byte. |
+| HC-035 | Cursor movement, scrolling, file switching | `TODO` | |
+| HC-036 | Emergency stop (hotkey and dashboard button) | `TODO` | Immediate. PyAutoGUI fail-safe kept enabled (SR-07). |
+| HC-037 | Pause stops at the next safe action boundary | `TODO` | Not mid-keystroke. |
+| HC-038 | Phase 3 acceptance: visibly type a supplied file into the right VS Code tab | `TODO` | Screen recording as evidence. |
+| HC-039 | Seeded mistake generator (types and rates per ADR-007 and HUMAN_TYPING_MODEL.md) | `TODO` | Unit tests: same seed gives same mistakes; caps respected. |
+| HC-040 | Detection by comparison with intended text, using the bot's key log before the extension exists | `TODO` | Test: injected mistake is detected on the correct line. |
+| HC-041 | Human-like correction (noticing pause, backspace to the first difference, retype) | `TODO` | Evidence: screen recording showing a typo and its fix. |
+| HC-042 | Save-time verification: file must equal intended text; failure restores backup | `TODO` | Test: a deliberately uncorrected file fails the step. |
+
+
+**Phase 3 gate:** HC-030 through HC-038 are `DONE`.
+
+---
+
+## Phase 4 — Workflow orchestration and endurance
+
+Goal: run a multi-file workflow from a JSON file, pause and resume it, and survive a long session.
+
+| ID | Task | Status | Evidence / notes |
+|---|---|---|---|
+| HC-040 | Workflow JSON schema and validator | `TODO` | Specification in docs/TASK_FORMAT.md. |
+| HC-041 | Execution state machine: IDLE, PREPARING, RUNNING, PAUSED, FAILED, STOPPED, COMPLETED | `TODO` | Unit-tested transitions. Invalid transitions rejected. |
+| HC-042 | Task queue with retry limits per step | `TODO` | |
+| HC-043 | Checkpoint after every completed step | `TODO` | |
+| HC-044 | Resume from checkpoint after restart; verify file contents before resuming | `TODO` | Never assume saved state is still accurate (SR-10). |
+| HC-045 | SQLite migration from JSON store (ADR-002, needs approval) | `TODO` | |
+| HC-046 | Session history and step-level execution log | `TODO` | |
+| HC-047 | Endurance test: 10-hour unattended session, with at least one forced crash and resume | `TODO` | Evidence: session log showing crash point, resume point and final verification. |
+
+**Phase 4 gate:** HC-040 through HC-047 are `DONE`.
+
+---
+
+## Phase 5 — Browser verification
+
+Goal: start a local server, open the site in an external browser, and detect page errors.
+
+| ID | Task | Status | Evidence / notes |
+|---|---|---|---|
+| HC-050 | Development server adapter: detect Live Server, fall back to a built-in static server | `TODO` | |
+| HC-051 | Wait-for-URL with timeout | `TODO` | |
+| HC-052 | Playwright browser run: load, console errors, failed requests | `TODO` | Playwright installed in this phase only. |
+| HC-053 | Screenshot capture with stored paths in SQLite | `TODO` | |
+| HC-054 | Button and link interaction tests | `TODO` | |
+| HC-055 | Responsive check at three viewport widths | `TODO` | |
+| HC-056 | Phase 5 acceptance: build samples/demo-portfolio, open it, report PASS/FAIL | `TODO` | |
+
+**Phase 5 gate:** HC-050 through HC-056 are `DONE`.
+
+---
+
+## Phase 6 — Error detection and correction
+
+| ID | Task | Status | Evidence / notes |
+|---|---|---|---|
+| HC-060 | HTML validation (html-validate) | `TODO` | |
+| HC-061 | CSS validation (Stylelint) | `TODO` | |
+| HC-062 | JavaScript validation (ESLint) | `TODO` | |
+| HC-063 | Correction rules with `canAutoFix` flag | `TODO` | Only tested rules may auto-apply. |
+| HC-064 | Backup before every correction (SR-03) | `TODO` | |
+| HC-065 | Re-test after every correction | `TODO` | |
+| HC-066 | Approval prompt for any correction not on the approved list | `TODO` | |
+| HC-067 | Phase 6 acceptance: fix a predefined set of errors without changing unrelated code | `TODO` | Diff evidence required. |
+
+**Phase 6 gate:** HC-060 through HC-067 are `DONE`.
+
+---
+
+## Phase 7 — Dashboard completion and packaging
+
+| ID | Task | Status | Evidence / notes |
+|---|---|---|---|
+| HC-070 | Typing Studio complete | `TODO` | |
+| HC-071 | Project management complete | `TODO` | |
+| HC-072 | Session history view | `TODO` | |
+| HC-073 | Real-time activity feed | `TODO` | |
+| HC-074 | Workflow import and export | `TODO` | |
+| HC-075 | NSIS installer built and installs on a clean Windows account | `TODO` | |
+
+**Phase 7 gate:** HC-070 through HC-075 are `DONE`.
+
+---
+
+## Phase 8 — Educational mode
+
+| ID | Task | Status | Evidence / notes |
+|---|---|---|---|
+| HC-080 | Lesson workflow templates | `TODO` | |
+| HC-081 | Step-by-step explanations shown beside the session | `TODO` | |
+| HC-082 | Lesson-specific debugging demonstrations, using the human-like typing model (HC-039 to HC-042) | `TODO` | See docs/HUMAN_TYPING_MODEL.md. |
+| HC-083 | Learner progress records | `TODO` | |
+| HC-084 | Exercises | `TODO` | |
+
+**Phase 8 gate:** HC-080 through HC-084 are `DONE`.
+
+---
+
+## Decisions
+
+All three previously open decisions are now `Accepted` in docs/DECISIONS.md, decided by the assistant on your delegation:
+
+| ID | Decision | Status |
+|---|---|---|
+| ADR-002 | JSON store now, built-in SQLite from Phase 4 | Accepted |
+| ADR-003 | Single package; extension and Python worker have their own manifests | Accepted |
+| ADR-007 | Human-like typing with random, capped, corrected mistakes; disclosed in reports | Accepted |
+
+You can overrule any of them by editing docs/DECISIONS.md, which requires updating the affected tasks in this tracker.

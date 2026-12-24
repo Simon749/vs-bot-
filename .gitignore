@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+out/
+dist/
+release/
+coverage/
+
+# Logs and runtime data (never commit user data or session logs)
+*.log
+data/*
+!data/.gitkeep
+backups/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# VS Code extension build
+extensions/vscode-codingbot/out/
+extensions/vscode-codingbot/*.vsix
+.vscode-test/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

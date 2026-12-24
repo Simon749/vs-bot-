@@ -1,0 +1,3 @@
+# Pinned in Phase 3 (HC-030). Unpinned names here are intentionally not installable yet.
+# pyautogui
+# pygetwindow

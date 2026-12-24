@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Demo Portfolio</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="#top">Demo</a>
+      <nav>
+        <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+        <ul id="menu" class="menu">
+          <li><a href="#about">About</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <h1>Welcome to my website</h1>
+        <p>I build simple, clear pages for the web.</p>
+        <button id="greet-button" class="primary">Say hello</button>
+        <p id="greeting" class="greeting" aria-live="polite"></p>
+      </section>
+
+      <section id="about" class="card">
+        <h2>About</h2>
+        <p>This sample page checks navigation, a button and a script.</p>
+      </section>
+
+      <section id="projects" class="card">
+        <h2>Projects</h2>
+        <ul>
+          <li>Project one</li>
+          <li>Project two</li>
+        </ul>
+      </section>
+
+      <section id="contact" class="card">
+        <h2>Contact</h2>
+        <p>Email: example@example.com</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; <span id="year"></span> Demo Portfolio</p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>

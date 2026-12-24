@@ -1,0 +1,29 @@
+{
+  "formatVersion": 1,
+  "name": "Portfolio website (specification example)",
+  "mode": "development",
+  "project": { "directory": "C:\\Projects\\my-portfolio" },
+  "settings": {
+    "typingProfile": "variable",
+    "charactersPerMinute": 180,
+    "linePauseMs": 500,
+    "filePauseMs": 2500
+  },
+  "sources": {
+    "indexHtml": "../../samples/demo-portfolio/index.html",
+    "styleCss": "../../samples/demo-portfolio/style.css",
+    "scriptJs": "../../samples/demo-portfolio/script.js"
+  },
+  "steps": [
+    { "id": "s1", "action": "open_project" },
+    { "id": "s2", "action": "create_file", "path": "index.html" },
+    { "id": "s3", "action": "type_code", "path": "index.html", "source": "indexHtml" },
+    { "id": "s4", "action": "save_file", "path": "index.html" },
+    { "id": "s5", "action": "create_file", "path": "style.css" },
+    { "id": "s6", "action": "type_code", "path": "style.css", "source": "styleCss" },
+    { "id": "s7", "action": "save_file", "path": "style.css" },
+    { "id": "s8", "action": "create_file", "path": "script.js" },
+    { "id": "s9", "action": "type_code", "path": "script.js", "source": "scriptJs" },
+    { "id": "s10", "action": "save_file", "path": "script.js" }
+  ]
+}

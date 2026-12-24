@@ -1,0 +1,7 @@
+# Single-package Phase 1 layout. Convert to a monorepo only after an ADR approves it (see docs/DECISIONS.md).
+packages:
+  - '.'
+allowBuilds:
+  electron: set this to true or false
+  electron-winstaller: set this to true or false
+  esbuild: set this to true or false

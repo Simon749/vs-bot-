@@ -1,6 +1,13 @@
 # CodingBot Bridge (VS Code extension)
 
-Status: Phase 2 in progress. HC-020 (scaffold) done. HC-021 (loopback server with token auth) implemented and tested on Linux, Windows verification pending. HC-022 to HC-026 not started, and blocked until the Phase 1 gate closes (see docs/PROGRESS_TRACKER.md).
+Status: Phase 2 in progress. HC-020 (scaffold) and HC-021 (loopback server with token auth) are done. HC-022 (workspace detection and file listing, scoped to the project root) is implemented and tested on Linux; Windows and a live VS Code check are pending. HC-023 to HC-026 not started (see docs/PROGRESS_TRACKER.md).
+
+## Requests (protocol 0.2.0)
+- `workspace_info`: returns `workspaceFolders` (what VS Code has open) and `projectRoot` (null until opened).
+- `open_project` `{ root }`: accepts the project folder only if it matches an open VS Code workspace folder. Refused otherwise.
+- `list_files` `{ dir? }`: lists the project, or a folder inside it. Paths are relative with forward slashes. Links are reported, not followed.
+
+Errors are short codes (for example `workspace-mismatch`, `outside-project-root`). They never contain file contents.
 
 ## Commands
 - `npm install`: install dependencies from `package-lock.json`.

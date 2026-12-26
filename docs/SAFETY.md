@@ -7,7 +7,7 @@ The bot acts on your real Windows environment. These requirements are part of th
 | SR-01 | Renderer has no Node, Electron or filesystem access (contextIsolation, sandbox, no nodeIntegration) | 1 | Implemented |
 | SR-02 | Project folders are validated: absolute, existing, real path, not a drive root, not the home folder | 1 | Implemented |
 | SR-03 | Back up a file before modifying it | 6 | TODO |
-| SR-04 | All file operations confined to the project root, including after symlink resolution | 2 | TODO |
+| SR-04 | All file operations confined to the project root, including after symlink resolution | 2 | Implemented in extension (HC-022); Windows run pending |
 | SR-05 | Bridge binds to loopback only and requires a per-session token | 2 | TODO |
 | SR-06 | Refuse to send keystrokes unless the expected application is in the foreground | 3 | TODO |
 | SR-07 | Emergency stop is immediate; PyAutoGUI fail-safe stays enabled | 3 | TODO |

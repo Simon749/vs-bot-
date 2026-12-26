@@ -19,8 +19,20 @@
       {
         "command": "codingbot.stopBridge",
         "title": "CodingBot: Stop Bridge Server"
+      },
+      {
+        "command": "codingbot.copyBridgeToken",
+        "title": "CodingBot (dev): Copy Bridge Token"
       }
-    ]
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "codingbot.copyBridgeToken",
+          "when": "codingbot.devMode"
+        }
+      ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

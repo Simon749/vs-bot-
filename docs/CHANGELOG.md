@@ -1,5 +1,23 @@
 # Changelog
 
+0.1.15 — HC-022 live-check tools (development only)
+- `CodingBot (dev): Copy Bridge Token` copies the bridge token to the clipboard. Registered only in an Extension Development Host (`ExtensionMode.Development`) and shown in the palette only when the dev context key is set. Packaged installs do not get it. The token is never displayed or logged.
+- `extensions/vscode-codingbot/tools/bridge-check.js` runs the HC-022 requests against a live bridge: `workspace_info`, `open_project`, `list_files`, and a `..` request that must be refused.
+- Not yet run: the live check itself. HC-022 stays `IMPLEMENTED — UNVERIFIED` until it is recorded.
+
+0.1.14 — HC-022 Windows test run
+- Windows 10 Pro build 19045 (Node 24.15.0): `npm test` 27 of 27 pass, exit 0.
+- First Windows run had 2 failures caused by the test fixtures, not the bridge: Windows short names (e.g. `ADMINI~1`) were not expanded by `realpathSync`. Fixtures now use `realpathSync.native`, matching the code under test.
+- HC-022 stays `IMPLEMENTED — UNVERIFIED`: the live VS Code workspace check has not run yet.
+
+0.1.13 — HC-022 implemented (workspace detection and file listing)
+- Bridge protocol 0.2.0. New requests: `workspace_info`, `open_project`, `list_files`. Unknown methods return `unknown-method`.
+- `open_project` accepts a project root from the desktop app only when it matches an open VS Code workspace folder (decision A).
+- `list_files` is confined to the project root (SR-04): refuses `..`, absolute paths and any link that leads outside; links are reported, not followed. Cap 2,000 entries and depth 10, with `truncated` flag.
+- Path rules are a separate copy in the extension (ADR-003 keeps packages apart). Keep in step with `src/main/security/paths.ts`.
+- Tests: 27 of 27 pass on Linux (HC-021 tests updated to protocol 0.2.0). Windows run and live VS Code check pending.
+- Open: the bridge token is not shown to the user, so a live client check needs a way to obtain it.
+
 0.1.12 — Phase 0 and Phase 1 gates closed; smoke test PASS
 - **HC-010 DONE**: `docs/evidence/HC-010-2026-12-26.md`, verdict PASS on Windows 10 Pro build 19045 (Node 24.15.0). Automated S-01 to S-12 and manual M-01 to M-12 all PASS. Tester initials to be added to the report before commit.
 - **HC-021 DONE**: Windows `npm test` 7 of 7 pass, exit 0, with the committed `tsconfig.json`. The earlier compile failure came from a local edit that removed `esModuleInterop`.

@@ -1,5 +1,23 @@
 # Changelog
 
+0.1.12 — Phase 0 and Phase 1 gates closed; smoke test PASS
+- **HC-010 DONE**: `docs/evidence/HC-010-2026-12-26.md`, verdict PASS on Windows 10 Pro build 19045 (Node 24.15.0). Automated S-01 to S-12 and manual M-01 to M-12 all PASS. Tester initials to be added to the report before commit.
+- **HC-021 DONE**: Windows `npm test` 7 of 7 pass, exit 0, with the committed `tsconfig.json`. The earlier compile failure came from a local edit that removed `esModuleInterop`.
+- **HC-P0-04 DONE**: Windows `pnpm install --frozen-lockfile` PASS; lockfile unchanged.
+- **Phase 0 and Phase 1 gates passed.** Phase 2 is now the current phase; HC-022 is the current task.
+- **smoke-test.ps1 fixes**: test count strips colour codes before matching; data files are found in `humancode-studio` (fallback `HumanCode Studio`); reported path shows where the file was found.
+- **pnpm-workspace.yaml**: removed placeholder `allowBuilds` block (pnpm 9 reads `.npmrc`).
+- **Docs corrected**: development data folder is `%APPDATA%\humancode-studio\`. The packaged build's folder is not yet confirmed (check at HC-075).
+- **Environment note**: `EBUSY` locks on `pnpm`, `esbuild` and `vitest` binaries occurred during testing. They cleared without a code change. Cause not confirmed.
+- **Open items**: Electron build-script warning (needs `onlyBuiltDependencies` in `package.json`, awaiting approval); packaged build checks (HC-075).
+
+0.1.11 — tracker corrections (documentation only)
+- **Duplicate IDs fixed**: Phase 4 tasks moved from HC-040–047 to HC-400–407. HC-040–042 were already used by Phase 3 (typing mistakes), which other documents reference, so Phase 3 keeps its IDs.
+- **Gate wording fixed**: Phase 3 gate now reads HC-030 to HC-042 (it previously stopped at HC-038 and left out the ADR-007 tasks).
+- **Stale entry fixed**: HC-P0-04 said the lockfile was not committed. It is committed. It stays UNVERIFIED until the Windows `pnpm install` check is recorded.
+- **Status corrected**: HC-021 changed from DONE to `IMPLEMENTED — UNVERIFIED`. The earlier Windows run predates the SR-05 host check, so it does not cover the current code. Linux re-run: 7 of 7 pass.
+- No code changed. HC-010 remains open.
+
 0.1.10 — HC-021 closed
 - **HC-021**: user ran `npm test` on Windows: 7 of 7 pass.
 - **HC-021**: SR-05 host check added. `startBridgeServer` exposes `host` and throws if the bound address is not `127.0.0.1`. Test asserts it.

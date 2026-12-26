@@ -2,7 +2,7 @@
 
 A Windows-first desktop application for scripted coding workflows. It drives VS Code to create and edit simple HTML, CSS and JavaScript projects, then checks the result in a browser.
 
-**Current state: Phase 1 (Foundation).** The app launches, stores validated project folders and persists settings. Automation is not yet implemented.
+**Current state: Phase 2 (VS Code bridge).** The Phase 1 foundation is complete and verified on Windows. The app launches, stores validated project folders and persists settings. The VS Code bridge server exists (HC-021) but the app does not yet use it. Automation is not yet implemented.
 
 Before you do anything else, read **docs/PROGRESS_TRACKER.md**.
 
@@ -53,8 +53,8 @@ data/              Runtime data, git-ignored
 ```
 
 ## Where the app stores data
-- Settings and project list: `%APPDATA%\HumanCode Studio\state.json`
-- Logs: `%APPDATA%\HumanCode Studio\logs\app.log`
+- Settings and project list: `%APPDATA%\humancode-studio\state.json`
+- Logs: `%APPDATA%\humancode-studio\logs\app.log`
 
 ## Safety
 The app is designed to act only inside folders you select. Read docs/SAFETY.md before enabling any automation.

@@ -18,10 +18,10 @@ This file is the single source of truth for what is done. It follows three rules
 
 ## Current position
 
-- **Current phase:** Phase 1 gate — open on HC-010 only. Phase 2 has started early (see gate note under Phase 2).
-- **Current task:** HC-010 (complete docs/SMOKE_TEST_WINDOWS.md on Windows, every line ticked and dated). HC-021 is DONE.
-- **Verified platform:** Linux only (typecheck, 30 tests, build). Windows and the running Electron window are not yet verified.
-- **Next gate:** Phase 1 gate. HC-010 is the only open item. Phase 2 tasks beyond HC-021 wait until it is `DONE`.
+- **Current phase:** Phase 2 — VS Code bridge. Phase 1 gate closed on 2026-12-26 (HC-010 PASS).
+- **Current task:** HC-022 (workspace detection and file listing, scoped to the project root).
+- **Verified platform:** Windows 10 Pro build 19045 (Node 24.15.0, pnpm 9.15.0) and Linux (Node 24.24.0, pnpm 9.15.0). The packaged installer is not yet verified (HC-075).
+- **Next gate:** Phase 2 gate (HC-020 to HC-026).
 - **Decisions:** ADR-002, ADR-003 and ADR-007 are accepted (see Decisions section).
 
 ---
@@ -46,9 +46,9 @@ Not verified by this evidence: anything that needs Windows, a running Electron w
 | HC-P0-01 | Restructure root folder: config, docs, source, tests, placeholders | `DONE` (Linux) | Evidence E-1 below. Windows verification is tracked separately as HC-001. |
 | HC-P0-02 | Architecture decisions recorded in docs/DECISIONS.md | `DONE` | ADR-001 to ADR-007 present. Items marked *Pending* need your approval. |
 | HC-P0-03 | Git repository initialised, initial commit made | DONE | Initial commit `5c55842` pushed to `origin/main`. 66 files changed, 6327 insertions. |
-| HC-P0-04 | Lockfile `pnpm-lock.yaml` generated and committed | `IMPLEMENTED — UNVERIFIED` | Generated on Linux with Node 24.24.0 and pnpm 9.15.0. Not yet committed (blocked by HC-P0-03). Windows install may update it; commit whatever `pnpm install` on Windows produces. |
+| HC-P0-04 | Lockfile `pnpm-lock.yaml` generated and committed | `DONE` (Windows) | Committed (tracked in git, included in `5c55842`). Windows: `pnpm install --frozen-lockfile` PASS (S-03) and the lockfile is unchanged (`git status` does not list it). Evidence: `docs/evidence/HC-010-2026-12-26.md`. |
 
-**Phase 0 gate:** HC-P0-01 to HC-P0-04 are `DONE`.
+**Phase 0 gate:** PASSED. HC-P0-01 to HC-P0-04 are `DONE`.
 
 ---
 
@@ -69,11 +69,11 @@ Source: docs/PHASE1_TASKS.md has the full acceptance criteria.
 | HC-007 | Structured logging without source content | DONE | Windows: `pnpm exec vitest run` passed 2/2 logger tests. |
 | HC-008 | Unit and integration tests | DONE | Windows: `pnpm exec vitest run` — 4 files, 30 of 30 tests passed. |
 | HC-009 | Windows startup checks (Node version, pnpm, write access to data dir) | DONE | `.\scripts\check.ps1` executed successfully. Environment and write access verified. |
-| HC-010 | Windows smoke-test checklist completed | `IN PROGRESS` | Runner added: `scripts\smoke-test.ps1`. Run it on Windows. It writes `docs/evidence/HC-010-<date>.md`. Mark DONE only when that report's verdict is PASS. |
+| HC-010 | Windows smoke-test checklist completed | `DONE` | Evidence: `docs/evidence/HC-010-2026-12-26.md`, verdict PASS. Windows 10 Pro build 19045, Node 24.15.0. Automated S-01 to S-12 all PASS; manual M-01 to M-12 all PASS (tester-confirmed). Packaged checks (`-Package`) not run; they belong to HC-075. |
 | HC-011 | `pnpm build` completes with no errors | DONE (Windows) | Verified via `.\scripts\check.ps1`: `electron-vite build` completed successfully (main, preload, renderer). |
 | HC-012 | Confirm no automation runs and no project files change in Phase 1 | DONE | Evidence: `Get-FileHash samples\demo-portfolio\index.html` before and after app session matched (`1680DB01...`). `git status` confirmed no modifications to `samples/` or `src/`. |
 
-**Phase 1 gate:** HC-001 through HC-012 are `DONE`. Acceptance criteria 1–7 in docs/PHASE1_TASKS.md are all checked.
+**Phase 1 gate:** PASSED 2026-12-26. HC-001 through HC-012 are `DONE` (HC-010 evidence: docs/evidence/HC-010-2026-12-26.md).
 
 ---
 
@@ -84,14 +84,14 @@ Goal: the app and VS Code exchange authenticated messages. The app can list, ope
 | ID | Task | Status | Evidence / notes |
 |---|---|---|---|
 | HC-020|Create CodingBot Bridge extension scaffold ( extensions/vscode-codingbot )|DONE (started before the Phase 1 gate closed; see gate note)|Scaffold created: package.json, tsconfig.json, src/extension.ts, .vscodeignore, .gitignore, README.md. `npm install` added 4 packages (0 vulnerabilities). `npm run compile` produced out/extension.js (2417 bytes). Commands registered: codingbot.startBridge, codingbot.stopBridge.|
-| HC-021 | Loopback-only WebSocket server with per-session token | `DONE` | Windows (user run): `npm test` in extensions/vscode-codingbot, 7 of 7 pass, exit 0. Linux (Node 24.24.0): 7 of 7 pass. Added in this step: SR-05 host check. The server exposes its bound host, refuses to run if it is not 127.0.0.1, and the test asserts `127.0.0.1`. The Windows run for the host assertion is still to be recorded by the user. |
+| HC-021 | Loopback-only WebSocket server with per-session token | `DONE` | Windows 10 Pro build 19045 (Node 24.15.0): `npm ci` 0 vulnerabilities; `npm test` 7 of 7 pass, exit 0. Includes the SR-05 host check (`127.0.0.1`). Linux (Node 24.24.0): 7 of 7 pass. |
 | HC-022 | Workspace detection and file listing (scoped to project root) | `TODO` | |
 | HC-023 | Open, create and save files; report success or failure per operation | `TODO` | Save is confirmed by re-reading the file, not by assuming. |
 | HC-024 | Active-editor reporting | `TODO` | |
 | HC-025 | Reject any path outside the selected project root | `TODO` | Test with `../` and absolute paths. |
 | HC-026 | Phase 2 acceptance test: navigate a project with HTML, CSS and JS | `TODO` | |
 
-**Gate note:** HC-020 was started before HC-010 closed the Phase 1 gate, which this document does not allow. It is recorded here rather than hidden. HC-020 is not re-opened, because its output is an isolated scaffold. HC-022 onward stays blocked until HC-010 is `DONE`.
+**Gate note:** HC-020 and HC-021 were started before the Phase 1 gate closed. The gate closed on 2026-12-26 (HC-010 PASS), so HC-022 onward may now begin.
 
 **Phase 2 gate:** HC-020 through HC-026 are `DONE`.
 
@@ -118,26 +118,28 @@ Goal: the bot types supplied code visibly into the correct VS Code window, with 
 | HC-042 | Save-time verification: file must equal intended text; failure restores backup | `TODO` | Test: a deliberately uncorrected file fails the step. |
 
 
-**Phase 3 gate:** HC-030 through HC-038 are `DONE`.
+**Phase 3 gate:** HC-030 through HC-042 are `DONE` (including the mistake-engine tasks HC-039 to HC-042 added by ADR-007).
 
 ---
 
 ## Phase 4 — Workflow orchestration and endurance
 
+*IDs moved from HC-040–047 to HC-400–407 because HC-040–042 were already used by Phase 3 (typing mistakes). HC-043–050 would collide with Phase 5.*
+
 Goal: run a multi-file workflow from a JSON file, pause and resume it, and survive a long session.
 
 | ID | Task | Status | Evidence / notes |
 |---|---|---|---|
-| HC-040 | Workflow JSON schema and validator | `TODO` | Specification in docs/TASK_FORMAT.md. |
-| HC-041 | Execution state machine: IDLE, PREPARING, RUNNING, PAUSED, FAILED, STOPPED, COMPLETED | `TODO` | Unit-tested transitions. Invalid transitions rejected. |
-| HC-042 | Task queue with retry limits per step | `TODO` | |
-| HC-043 | Checkpoint after every completed step | `TODO` | |
-| HC-044 | Resume from checkpoint after restart; verify file contents before resuming | `TODO` | Never assume saved state is still accurate (SR-10). |
-| HC-045 | SQLite migration from JSON store (ADR-002, needs approval) | `TODO` | |
-| HC-046 | Session history and step-level execution log | `TODO` | |
-| HC-047 | Endurance test: 10-hour unattended session, with at least one forced crash and resume | `TODO` | Evidence: session log showing crash point, resume point and final verification. |
+| HC-400 | Workflow JSON schema and validator | `TODO` | Specification in docs/TASK_FORMAT.md. |
+| HC-401 | Execution state machine: IDLE, PREPARING, RUNNING, PAUSED, FAILED, STOPPED, COMPLETED | `TODO` | Unit-tested transitions. Invalid transitions rejected. |
+| HC-402 | Task queue with retry limits per step | `TODO` | |
+| HC-403 | Checkpoint after every completed step | `TODO` | |
+| HC-404 | Resume from checkpoint after restart; verify file contents before resuming | `TODO` | Never assume saved state is still accurate (SR-10). |
+| HC-405 | SQLite migration from JSON store (ADR-002, needs approval) | `TODO` | |
+| HC-406 | Session history and step-level execution log | `TODO` | |
+| HC-407 | Endurance test: 10-hour unattended session, with at least one forced crash and resume | `TODO` | Evidence: session log showing crash point, resume point and final verification. |
 
-**Phase 4 gate:** HC-040 through HC-047 are `DONE`.
+**Phase 4 gate:** HC-400 through HC-407 are `DONE`.
 
 ---
 

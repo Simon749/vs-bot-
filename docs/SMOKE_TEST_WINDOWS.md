@@ -22,7 +22,7 @@ Run on a clean Windows 10 or 11 machine. Record the date, Windows build and your
 - [ ] Removing a project removes it from the list.
 - [ ] Closing and reopening the app keeps the project list and settings.
 - [ ] Changing Characters per minute to 450 is rejected with a message; the stored value is unchanged.
-- [ ] `%APPDATA%\HumanCode Studio\logs\app.log` exists and contains JSON lines with no file contents.
+- [ ] `%APPDATA%\humancode-studio\logs\app.log` exists and contains JSON lines with no file contents.
 - [ ] A test folder's contents are identical before and after using the app.
 
 Packaged build (after `pnpm package:win`):

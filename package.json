@@ -35,6 +35,13 @@
     "vite": "^7.0.0",
     "vitest": "^3.2.0"
   },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "electron-winstaller",
+      "esbuild"
+    ]
+  },
   "build": {
     "appId": "dev.humancode.studio",
     "productName": "HumanCode Studio",

@@ -85,7 +85,9 @@ Add-Result 'S-03b' 'pnpm-lock.yaml present' $lockExists $(if ($lockExists) { 'fo
 Invoke-Check 'S-04' 'pnpm typecheck' 'pnpm typecheck' | Out-Null
 
 $testOut = Invoke-Check 'S-05' 'pnpm test' 'pnpm test'
-$count = if ($testOut -match 'Tests\s+(\d+)\s+passed') { $Matches[1] } else { 'unknown' }
+# Strip terminal colour codes first, so the summary line can be matched.
+$plain = $testOut -replace '\x1b\[[0-9;]*[A-Za-z]', ''
+$count = if ($plain -match 'Tests\s+(\d+)\s+passed') { $Matches[1] } else { 'unknown' }
 Add-Result 'S-05b' 'pnpm test reports a count' ($count -ne 'unknown') "$count tests passed"
 
 Invoke-Check 'S-06' 'pnpm build' 'pnpm build' | Out-Null
@@ -121,8 +123,14 @@ $after = Get-FolderSnapshot -Path $TestFolder
 $same = ($before -join "`n") -eq ($after -join "`n")
 Add-Result 'S-08' 'Test folder unchanged by app use (HC-012)' $same $(if ($same) { "$($after.Count) files identical" } else { 'contents differ' })
 
-$logDir = Join-Path $env:APPDATA 'HumanCode Studio\logs'
-$logFile = Join-Path $logDir 'app.log'
+# Electron's userData folder: 'humancode-studio' (package name, dev build) or 'HumanCode Studio' (product name).
+$dataDir = @('humancode-studio', 'HumanCode Studio') |
+  ForEach-Object { Join-Path $env:APPDATA $_ } |
+  Where-Object { (Test-Path (Join-Path $_ 'state.json')) -or (Test-Path (Join-Path $_ 'logs\app.log')) } |
+  Select-Object -First 1
+if (-not $dataDir) { $dataDir = Join-Path $env:APPDATA 'humancode-studio' }
+$logFile = Join-Path (Join-Path $dataDir 'logs') 'app.log'
+$stateFile = Join-Path $dataDir 'state.json'
 $logExists = Test-Path $logFile
 Add-Result 'S-09' 'app.log exists' $logExists $logFile
 
@@ -141,7 +149,6 @@ if ($logExists) {
   Add-Result 'S-11' 'app.log has no file-content fields' ($leaky -eq 0) "$leaky lines with content/source fields"
 }
 
-$stateFile = Join-Path $env:APPDATA 'HumanCode Studio\state.json'
 Add-Result 'S-12' 'state.json written' (Test-Path $stateFile) $stateFile
 
 # ---- Packaged build ---------------------------------------------------------
